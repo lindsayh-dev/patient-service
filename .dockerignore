@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+.claude
+build
+out
+*.iml
+HELP.md
+ai-usage.md
