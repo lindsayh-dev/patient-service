@@ -9,6 +9,15 @@ A Spring Boot service backed by PostgreSQL. The app and the database run in Dock
 
 You don't need to build the app first. The Docker image compiles it from source.
 
+## Mock FHIR data
+
+On startup the app loads patients from a mock FHIR data file. The file isn't committed to the repo (it's in `.gitignore`), so add it yourself before building:
+
+1. Put the file in `src/main/resources/`. By default the app looks for `mock-fhir-data.resources`.
+2. The file must have one FHIR Patient JSON object per line. Blank lines are skipped.
+
+To use a different file name, change `patient-service.fhir-data-file` in `src/main/resources/application.yaml`. The file is packaged into the app when the image is built, so rebuild (`make up`) after adding or changing it.
+
 ## Running the app
 
 Each task can be run with `make` or with `docker compose` directly.

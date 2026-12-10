@@ -1,6 +1,9 @@
 services:
   postgres:
     image: postgres:18
+    labels:
+      # Appended to the JDBC URL Spring Boot builds when running locally: UTC sessions
+      org.springframework.boot.jdbc.parameters: "options=-c%20TimeZone=UTC"
     environment:
       POSTGRES_DB: patientdb
       POSTGRES_USER: postgres
@@ -22,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/patientdb
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/patientdb?options=-c%20TimeZone=UTC
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
     ports:

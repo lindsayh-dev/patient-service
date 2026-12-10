@@ -1,4 +1,4 @@
-package dev.lindsayhill.patientservice;
+package dev.lindsayhill.patient.service.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class PatientServiceApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(PatientServiceApplication.class, args);
-    }
-
+  public static void main(String[] args) {
+    SpringApplication.run(PatientServiceApplication.class, args);
+  }
 }

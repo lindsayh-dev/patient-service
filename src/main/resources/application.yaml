@@ -5,6 +5,11 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          # Write and read timestamps in UTC regardless of the JVM time zone
+          time_zone: UTC
   docker:
     compose:
       start:
@@ -14,3 +19,14 @@ spring:
         command: down
         arguments:
           - "--volumes"
+  jackson:
+    mapper:
+      ACCEPT_CASE_INSENSITIVE_ENUMS: true
+
+patient-service-api:
+  # Classpath file (in src/main/resources) with one FHIR Patient JSON object per line
+  fhir-data-file: mock-fhir-data.resources
+
+server:
+  servlet:
+    context-path: /api
