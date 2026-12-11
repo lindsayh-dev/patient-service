@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.lindsayhill.patient.service.api.model.dto.FhirPeriodDto;
 import dev.lindsayhill.patient.service.api.model.enums.ClinicalNoteStatus;
 import dev.lindsayhill.patient.service.api.model.enums.Gender;
+import dev.lindsayhill.patient.service.api.model.enums.PeriodUnitType;
 import dev.lindsayhill.patient.service.api.model.enums.ResourceType;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -55,6 +56,13 @@ class JsonUtilsTest {
   void convert_unknownEnumWithDefault_isDefault() {
     assertThat(JsonUtils.convert("Encounter", ResourceType.class))
         .isEqualTo(ResourceType.UNSUPPORTED);
+  }
+
+  @Test
+  void convert_periodUnit_readsFhirCode() {
+    assertThat(JsonUtils.convert("d", PeriodUnitType.class)).isEqualTo(PeriodUnitType.DAY);
+    assertThat(JsonUtils.convert("wk", PeriodUnitType.class)).isEqualTo(PeriodUnitType.WEEK);
+    assertThat(JsonUtils.convert("a", PeriodUnitType.class)).isEqualTo(PeriodUnitType.YEAR);
   }
 
   @Test

@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
-import dev.lindsayhill.patient.service.api.repository.CarePartyRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.CarePartyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

@@ -1,6 +1,6 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.1.3"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.diffplug.spotless") version "8.11.0"
     id("io.freefair.lombok") version "9.8.3"
@@ -27,8 +27,16 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.mapstruct:mapstruct:1.6.3")
     implementation("org.apache.commons:commons-lang3:3.22.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation("com.blazebit:blaze-persistence-core-api-jakarta:1.6.20")
+    implementation("com.blazebit:blaze-persistence-entity-view-api-jakarta:1.6.20")
+    implementation("com.blazebit:blaze-persistence-entity-view-processor-jakarta:1.6.20")
     compileOnly("org.projectlombok:lombok")
     runtimeOnly("org.postgresql:postgresql")
+    runtimeOnly("com.blazebit:blaze-persistence-core-impl-jakarta:1.6.20")
+    runtimeOnly("com.blazebit:blaze-persistence-entity-view-impl-jakarta:1.6.20")
+    runtimeOnly("com.blazebit:blaze-persistence-integration-hibernate-7.2:1.6.20")
+    implementation("com.blazebit:blaze-persistence-integration-spring-data-4.0:1.6.20")
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
     annotationProcessor("org.projectlombok:lombok")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")

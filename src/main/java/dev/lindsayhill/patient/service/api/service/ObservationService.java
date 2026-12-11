@@ -1,19 +1,42 @@
 package dev.lindsayhill.patient.service.api.service;
 
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.NullHandling.NULLS_FIRST;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.SortOrderDirection.ASC;
+
+import com.blazebit.persistence.CriteriaBuilder;
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.PagedList;
+import com.blazebit.persistence.WhereOrBuilder;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.EntityViewSetting;
+import com.blazebit.persistence.view.Sorters;
+import dev.lindsayhill.patient.service.api.controller.dto.ObservationView;
+import dev.lindsayhill.patient.service.api.controller.dto.request.ObservationSearchRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder;
+import dev.lindsayhill.patient.service.api.controller.dto.response.PagedResponse;
+import dev.lindsayhill.patient.service.api.controller.enums.ObservationSort;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedOptionalTextDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirObservationDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirObservationDto.FhirObservationComponentDto;
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
 import dev.lindsayhill.patient.service.api.model.entity.Observation;
+import dev.lindsayhill.patient.service.api.model.entity.ObservationCode;
 import dev.lindsayhill.patient.service.api.model.entity.ObservationValue;
+import dev.lindsayhill.patient.service.api.model.entity.ObservationValueCode;
 import dev.lindsayhill.patient.service.api.model.entity.Patient;
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
+import dev.lindsayhill.patient.service.api.model.enums.ObservationStatus;
 import dev.lindsayhill.patient.service.api.model.mapper.CarePartyMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.ObservationMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.ObservationValueMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.TerminologyCodeMapper;
-import dev.lindsayhill.patient.service.api.repository.ObservationRepository;
+import dev.lindsayhill.patient.service.api.repository.blaze.ObservationViewRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.ObservationRepository;
+import dev.lindsayhill.patient.service.api.util.SearchUtils;
+import jakarta.persistence.EntityManager;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -22,9 +45,11 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -35,9 +60,141 @@ public class ObservationService {
   private final PatientService patientService;
   private final CarePartyService carePartyService;
   private final TerminologyCodeService terminologyCodeService;
+  private final ObservationViewRepository observationViewRepository;
+  private final EntityManager entityManager;
+  private final EntityViewManager entityViewManager;
+  private final CriteriaBuilderFactory builderFactory;
 
   public Observation findByPatientPkAndObservationId(Long patientPk, String observationId) {
     return observationRepository.findByPatientPkAndObservationId(patientPk, observationId);
+  }
+
+  /** Returns the observation's view, or throws 404 if it doesn't exist. */
+  public ObservationView getObservationViewByPk(Long observationPk) {
+    ObservationView view = observationViewRepository.findByPk(observationPk);
+    if (view == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Observation not found");
+    }
+    return view;
+  }
+
+  public PagedResponse<ObservationView> searchObservations(ObservationSearchRequest request) {
+    CriteriaBuilder<Observation> cb =
+        builderFactory
+            .create(entityManager, Observation.class, "observation")
+            .innerJoin("observation.patient", "patient")
+            .where("patient.pk")
+            .eq(request.getPatientPk());
+
+    applyTextSearch(cb, request.getSearchText());
+    applyStatusFilter(cb, request.getStatuses());
+    applyEffectiveDateTimeFilter(
+        cb, request.getEffectiveDateTimeFrom(), request.getEffectiveDateTimeTo());
+
+    EntityViewSetting<ObservationView, CriteriaBuilder<ObservationView>> setting =
+        EntityViewSetting.create(ObservationView.class);
+    applySort(setting, request.getSortOrders());
+
+    PagedList<ObservationView> results =
+        entityViewManager
+            .applySetting(setting, cb)
+            .page(
+                SearchUtils.getFirstResult(request.getPage(), request.getPageSize()),
+                request.getPageSize())
+            .getResultList();
+    return PagedResponse.from(results, request.getPageSize());
+  }
+
+  /**
+   * Matches the recorded text, the alphabetically-first code display, or any value's component
+   * name, ignoring case.
+   */
+  private void applyTextSearch(CriteriaBuilder<Observation> cb, String searchText) {
+    if (StringUtils.isBlank(searchText)) {
+      return;
+    }
+    String likePattern = SearchUtils.getLikePattern(searchText.trim().toLowerCase());
+
+    WhereOrBuilder<CriteriaBuilder<Observation>> or =
+        cb.whereOr()
+            .where("LOWER(observation.recordedText)")
+            .like()
+            .value(likePattern)
+            .escape(SearchUtils.LIKE_ESCAPE);
+
+    // Same value as ObservationView.sortCodeDisplay
+    or.whereSubquery()
+        .from(ObservationCode.class, "searchCode")
+        .select("MIN(LOWER(searchCode.terminologyCode.display))")
+        .where("searchCode.observation")
+        .eqExpression("observation")
+        .end()
+        .like()
+        .value(likePattern)
+        .escape(SearchUtils.LIKE_ESCAPE);
+
+    // A value whose component name (ObservationValueView.componentName) matches
+    or.whereExists()
+        .from(ObservationValue.class, "searchValue")
+        .select("1")
+        .where("searchValue.observation")
+        .eqExpression("observation")
+        .whereSubquery()
+        .from(ObservationValueCode.class, "searchValueCode")
+        .select("MIN(LOWER(searchValueCode.terminologyCode.display))")
+        .where("searchValueCode.observationValue")
+        .eqExpression("searchValue")
+        .end()
+        .like()
+        .value(likePattern)
+        .escape(SearchUtils.LIKE_ESCAPE)
+        .end();
+
+    or.endOr();
+  }
+
+  private void applyStatusFilter(
+      CriteriaBuilder<Observation> cb, List<ObservationStatus> statuses) {
+    if (CollectionUtils.isEmpty(statuses)) {
+      return;
+    }
+    cb.where("observation.status").in(statuses);
+  }
+
+  private void applyEffectiveDateTimeFilter(
+      CriteriaBuilder<Observation> cb,
+      ZonedDateTime effectiveDateTimeFrom,
+      ZonedDateTime effectiveDateTimeTo) {
+    if (effectiveDateTimeFrom != null) {
+      cb.where("observation.effectiveDateTime").ge(effectiveDateTimeFrom);
+    }
+    if (effectiveDateTimeTo != null) {
+      cb.where("observation.effectiveDateTime").le(effectiveDateTimeTo);
+    }
+  }
+
+  /**
+   * Sorts on ObservationView attributes, in request order, with pk last as the tie-breaker. Done on
+   * the view setting because the code display is a subquery.
+   */
+  private void applySort(
+      EntityViewSetting<ObservationView, ?> setting, List<SortOrder<ObservationSort>> sortOrders) {
+    if (CollectionUtils.isEmpty(sortOrders)) {
+      setting.addAttributeSorter("sortCodeDisplay", Sorters.ascending(false));
+    } else {
+      for (SortOrder<ObservationSort> sortOrder : sortOrders) {
+        String attribute =
+            switch (sortOrder.getField()) {
+              case CODE_DISPLAY -> "sortCodeDisplay";
+              case EFFECTIVE_DATE_TIME -> "effectiveDateTime";
+            };
+        setting.addAttributeSorter(
+            attribute,
+            Sorters.sorter(
+                sortOrder.getDirection() == ASC, sortOrder.getNullHandling() == NULLS_FIRST));
+      }
+    }
+    setting.addAttributeSorter("pk", Sorters.ascending());
   }
 
   /**

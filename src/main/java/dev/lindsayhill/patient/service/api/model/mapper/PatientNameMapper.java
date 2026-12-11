@@ -1,5 +1,6 @@
 package dev.lindsayhill.patient.service.api.model.mapper;
 
+import dev.lindsayhill.patient.service.api.controller.dto.PatientNameDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirPatientDto;
 import dev.lindsayhill.patient.service.api.model.entity.PatientName;
 import java.util.List;
@@ -21,6 +22,8 @@ public interface PatientNameMapper {
   @Mapping(target = "givenName", source = "givenNames", qualifiedByName = "givenName")
   @Mapping(target = "firstName", source = "givenNames", qualifiedByName = "firstName")
   PatientName toPatientName(FhirPatientDto.FhirPatientName fhirPatientName);
+
+  PatientNameDto toPatientNameDto(PatientName patientName);
 
   @Named("firstName")
   default String firstName(List<String> givenNames) {

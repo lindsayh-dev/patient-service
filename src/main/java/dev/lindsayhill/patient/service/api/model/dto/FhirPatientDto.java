@@ -3,6 +3,7 @@ package dev.lindsayhill.patient.service.api.model.dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.lindsayhill.patient.service.api.model.enums.Gender;
+import dev.lindsayhill.patient.service.api.model.enums.PatientNameType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.time.ZonedDateTime;
@@ -37,7 +38,7 @@ public class FhirPatientDto {
   public static class FhirPatientName {
 
     @JsonProperty("use")
-    private String nameType;
+    private PatientNameType nameType;
 
     @JsonProperty("family")
     private String familyName;

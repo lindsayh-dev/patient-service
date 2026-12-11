@@ -14,7 +14,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,12 +31,7 @@ import org.hibernate.annotations.SoftDeleteType;
 @Entity
 @Getter
 @Setter
-@Table(
-    name = "document_reference",
-    uniqueConstraints =
-        @UniqueConstraint(
-            name = "uq_document_reference_patient_pk_document_reference_id",
-            columnNames = {"patient_pk", "document_reference_id"}))
+@Table(name = "document_reference")
 @SuperBuilder
 @NoArgsConstructor
 @SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_date")
@@ -60,10 +54,14 @@ public class DocumentReference extends BaseEntity {
   @Builder.Default
   private Set<DocumentReferenceCode> typeCodes = new HashSet<>();
 
-  @OneToMany(mappedBy = "documentReference", cascade = CascadeType.ALL, orphanRemoval = true)
+  /**
+   * The attachments' bytes. Not cascaded: {@code BinaryResourceService} links and saves them, since
+   * url attachments point to Binaries that already exist.
+   */
+  @OneToMany(mappedBy = "documentReference")
   @OrderBy("pk")
   @Builder.Default
-  private List<DocumentReferenceContent> contents = new ArrayList<>();
+  private List<BinaryResource> binaries = new ArrayList<>();
 
   @Column(name = "document_reference_id", nullable = false, columnDefinition = "text")
   private String documentReferenceId;
@@ -92,8 +90,8 @@ public class DocumentReference extends BaseEntity {
         .collect(Collectors.toSet());
   }
 
-  public void addContent(DocumentReferenceContent content) {
-    content.setDocumentReference(this);
-    contents.add(content);
+  public void addBinary(BinaryResource binary) {
+    binary.setDocumentReference(this);
+    binaries.add(binary);
   }
 }

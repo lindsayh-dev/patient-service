@@ -3,6 +3,10 @@ spring:
     url: jdbc:h2:mem:patientdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
     username: sa
     password:
+  sql:
+    init:
+      # db/init.sql is Postgres-only; Hibernate builds the H2 schema
+      mode: never
   jpa:
     hibernate:
       # Build schema from entities; db/init.sql is Postgres-only

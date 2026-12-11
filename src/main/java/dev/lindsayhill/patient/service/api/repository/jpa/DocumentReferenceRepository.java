@@ -1,4 +1,4 @@
-package dev.lindsayhill.patient.service.api.repository;
+package dev.lindsayhill.patient.service.api.repository.jpa;
 
 import dev.lindsayhill.patient.service.api.model.entity.DocumentReference;
 import org.springframework.data.jpa.repository.JpaRepository;

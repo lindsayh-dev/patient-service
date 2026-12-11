@@ -1,5 +1,7 @@
 package dev.lindsayhill.patient.service.api.service;
 
+import static dev.lindsayhill.patient.service.api.BlazeTestSupport.sort;
+import static dev.lindsayhill.patient.service.api.BlazeTestSupport.sorters;
 import static dev.lindsayhill.patient.service.api.FhirTestData.PATIENT_ID;
 import static dev.lindsayhill.patient.service.api.FhirTestData.PATIENT_PK;
 import static dev.lindsayhill.patient.service.api.FhirTestData.SNOMED;
@@ -13,22 +15,40 @@ import static dev.lindsayhill.patient.service.api.FhirTestData.reference;
 import static dev.lindsayhill.patient.service.api.FhirTestData.savedCode;
 import static dev.lindsayhill.patient.service.api.FhirTestData.subject;
 import static dev.lindsayhill.patient.service.api.FhirTestData.utc;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.NullHandling.NULLS_FIRST;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.SortOrderDirection.ASC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.PagedList;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.Sorters;
+import dev.lindsayhill.patient.service.api.BlazeTestSupport;
+import dev.lindsayhill.patient.service.api.BlazeTestSupport.FluentQuery;
+import dev.lindsayhill.patient.service.api.BlazeTestSupport.TestPagedList;
+import dev.lindsayhill.patient.service.api.controller.dto.ProcedureView;
+import dev.lindsayhill.patient.service.api.controller.dto.request.ProcedureSearchRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.response.PagedResponse;
+import dev.lindsayhill.patient.service.api.controller.enums.ProcedureSort;
 import dev.lindsayhill.patient.service.api.model.dto.FhirPeriodDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirProcedureDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirProcedureDto.FhirProcedurePerformerDto;
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
 import dev.lindsayhill.patient.service.api.model.entity.Patient;
 import dev.lindsayhill.patient.service.api.model.entity.Procedure;
+import dev.lindsayhill.patient.service.api.model.entity.ProcedureCode;
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
 import dev.lindsayhill.patient.service.api.model.enums.ProcedureStatus;
-import dev.lindsayhill.patient.service.api.repository.ProcedureRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.ProcedureRepository;
+import dev.lindsayhill.patient.service.api.util.SearchUtils;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,6 +65,10 @@ class ProcedureServiceTest {
   @Mock private PatientService patientService;
   @Mock private CarePartyService carePartyService;
   @Mock private TerminologyCodeService terminologyCodeService;
+
+  @Mock private EntityManager entityManager;
+  @Mock private EntityViewManager entityViewManager;
+  @Mock private CriteriaBuilderFactory builderFactory;
 
   @InjectMocks private ProcedureService procedureService;
 
@@ -189,5 +213,95 @@ class ProcedureServiceTest {
     procedureService.processProcedure(dto("dr-1").build());
 
     verifyNoInteractions(carePartyService, terminologyCodeService, procedureRepository);
+  }
+
+  private FluentQuery stubSearch(PagedList<ProcedureView> results) {
+    return BlazeTestSupport.stubSearch(
+        builderFactory, entityManager, entityViewManager, Procedure.class, "procedure", results);
+  }
+
+  private FluentQuery stubSearch() {
+    return stubSearch(new TestPagedList<>(List.of(), 1, 10, 0));
+  }
+
+  @Test
+  void searchProcedures_noFilters_scopesToPatientPagesAndSortsMostRecentFirst() {
+    ProcedureView view = mock(ProcedureView.class);
+    FluentQuery query = stubSearch(new TestPagedList<>(List.of(view), 3, 10, 21));
+
+    PagedResponse<ProcedureView> result =
+        procedureService.searchProcedures(
+            ProcedureSearchRequest.builder()
+                .patientPk(PATIENT_PK)
+                .searchText("  ")
+                .page(3)
+                .build());
+
+    assertThat(result)
+        .usingRecursiveComparison()
+        .isEqualTo(new PagedResponse<>(List.of(view), 3, 10, 1, 21L, 3));
+    verify(query.criteria()).innerJoin("procedure.patient", "patient");
+    verify(query.criteria()).where("patient.pk");
+    verify(query.restriction()).eq(PATIENT_PK);
+    verify(query.viewQuery()).page(20, 10);
+    verify(query.criteria(), never()).whereOr();
+    verify(query.restriction(), never()).ge(any());
+    verify(query.restriction(), never()).le(any());
+    query.assertSorters(
+        sorters("performedDateTime", Sorters.descending(false), "pk", Sorters.ascending()));
+  }
+
+  @Test
+  void searchProcedures_searchText_matchesRecordedTextOrFirstCodeDisplay() {
+    FluentQuery query = stubSearch();
+
+    procedureService.searchProcedures(
+        ProcedureSearchRequest.builder()
+            .patientPk(PATIENT_PK)
+            .searchText(" APPENDECTOMY ")
+            .build());
+
+    verify(query.criteria()).whereOr();
+    verify(query.whereOr()).where("LOWER(procedure.recordedText)");
+    verify(query.whereOr()).whereSubquery();
+    verify(query.subqueryInitiator()).from(ProcedureCode.class, "searchCode");
+    verify(query.subquery()).select("MIN(LOWER(searchCode.terminologyCode.display))");
+    verify(query.subquery()).where("searchCode.procedure");
+    verify(query.restriction()).eqExpression("procedure");
+    verify(query.subquery()).end();
+    verify(query.restriction(), times(2)).like();
+    verify(query.like(), times(2)).value("%appendectomy%");
+    verify(query.escape(), times(2)).escape(SearchUtils.LIKE_ESCAPE);
+    verify(query.whereOr()).endOr();
+  }
+
+  @Test
+  void searchProcedures_filters_appliesPerformedDateTimeRange() {
+    FluentQuery query = stubSearch();
+
+    procedureService.searchProcedures(
+        ProcedureSearchRequest.builder()
+            .patientPk(PATIENT_PK)
+            .performedDateTimeFrom(utc(2024, 1, 1))
+            .performedDateTimeTo(utc(2024, 12, 31))
+            .build());
+
+    verify(query.criteria(), times(2)).where("procedure.performedDateTime");
+    verify(query.restriction()).ge(utc(2024, 1, 1));
+    verify(query.restriction()).le(utc(2024, 12, 31));
+  }
+
+  @Test
+  void searchProcedures_sortOrders_sortsInRequestOrderWithPkLast() {
+    FluentQuery query = stubSearch();
+
+    procedureService.searchProcedures(
+        ProcedureSearchRequest.builder()
+            .patientPk(PATIENT_PK)
+            .sortOrders(List.of(sort(ProcedureSort.PERFORMED_DATE_TIME, ASC, NULLS_FIRST)))
+            .build());
+
+    query.assertSorters(
+        sorters("performedDateTime", Sorters.sorter(true, true), "pk", Sorters.ascending()));
   }
 }

@@ -1,7 +1,10 @@
 package dev.lindsayhill.patient.service.api.model.entity;
 
+import dev.lindsayhill.patient.service.api.model.enums.PatientNameType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,8 +35,9 @@ public class PatientName extends BaseEntity {
   @JoinColumn(name = "patient_pk", columnDefinition = "bigint", nullable = false)
   private Patient patient;
 
-  @Column(name = "name_type", columnDefinition = "text")
-  private String nameType;
+  @Column(name = "name_type")
+  @Enumerated(EnumType.STRING)
+  private PatientNameType nameType;
 
   @Column(name = "family_name", columnDefinition = "text")
   private String familyName;

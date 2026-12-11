@@ -1,6 +1,11 @@
 spring:
   application:
     name: patient-service
+  sql:
+    init:
+      # Drop and recreate the schema on every start, even if the DB volume survived
+      mode: always
+      schema-locations: classpath:db/init.sql
   jpa:
     hibernate:
       ddl-auto: validate
@@ -19,7 +24,14 @@ spring:
         command: down
         arguments:
           - "--volumes"
+  web:
+    error:
+      # Return the validation message and field errors (e.g. missing patientPk) in 400 responses
+      include-message: always
+      include-binding-errors: always
   jackson:
+    serialization:
+        indent_output: true
     mapper:
       ACCEPT_CASE_INSENSITIVE_ENUMS: true
 
@@ -30,3 +42,4 @@ patient-service-api:
 server:
   servlet:
     context-path: /api
+  port: 5014

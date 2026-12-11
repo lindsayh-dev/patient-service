@@ -1,0 +1,1613 @@
+{
+  "info": {
+    "_postman_id": "1cf86ea1-eeb6-42d1-8938-09b971a2f950",
+    "name": "Patient Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60828113",
+    "_collection_link": "https://go.postman.co/collection/60828113-1cf86ea1-eeb6-42d1-8938-09b971a2f950?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "medication-requests",
+      "item": [
+        {
+          "name": "search Medication Requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"AUTHORED_ON\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    },\n    {\n      \"field\": \"MEDICATION_DISPLAY\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Metformin\",\n  \"statuses\": [\n    \"stopped\",\n    \"active\"\n  ],\n  \"authoredOnFrom\": \"2000-09-30T17:03:47.615Z\",\n  \"authoredOnTo\": \"2026-02-25T07:20:39.010Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/medication-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medication-requests"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"AUTHORED_ON\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    },\n    {\n      \"field\": \"MEDICATION_DISPLAY\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Metformin\",\n  \"statuses\": [\n    \"stopped\",\n    \"active\"\n  ],\n  \"authoredOnFrom\": \"2000-09-30T17:03:47.615Z\",\n  \"authoredOnTo\": \"2026-02-25T07:20:39.010Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/medication-requests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "medication-requests"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "405"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:48:23 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"authoredOn\": \"2018-08-01T09:00:00Z\",\n      \"intent\": \"order\",\n      \"medicationDisplay\": \"Metformin 500 MG\",\n      \"medicationRequestId\": \"med-nw-002\",\n      \"pk\": 2,\n      \"recordedText\": \"Metformin 500mg\",\n      \"requesterDisplay\": null,\n      \"status\": \"active\"\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Medication Request By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/medication-requests/pk/:medicationRequestPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medication-requests",
+                "pk",
+                ":medicationRequestPk"
+              ],
+              "variable": [
+                {
+                  "key": "medicationRequestPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/medication-requests/pk/:medicationRequestPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "medication-requests",
+                    "pk",
+                    ":medicationRequestPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "medicationRequestPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "468"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:10:49 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"authoredOn\": \"2020-01-15T08:00:00Z\",\n  \"dosageInstructions\": [\n    {\n      \"text\": \"Take one tablet daily\",\n      \"timing\": {\n        \"repeat\": {\n          \"frequency\": 1,\n          \"period\": 1,\n          \"periodUnit\": \"d\"\n        }\n      }\n    }\n  ],\n  \"intent\": \"order\",\n  \"medicationDisplay\": \"Lisinopril 10 MG\",\n  \"medicationRequestId\": \"med-nw-001\",\n  \"pk\": 1,\n  \"recordedText\": \"Lisinopril 10mg\",\n  \"requesterDisplay\": null,\n  \"status\": \"active\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "update Medication Request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/medication-requests/pk/:medicationRequestPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "medication-requests",
+                "pk",
+                ":medicationRequestPk"
+              ],
+              "variable": [
+                {
+                  "key": "medicationRequestPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"status\": \"active\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/medication-requests/pk/:medicationRequestPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "medication-requests",
+                    "pk",
+                    ":medicationRequestPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "medicationRequestPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "468"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:10:53 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"authoredOn\": \"2020-01-15T08:00:00Z\",\n  \"dosageInstructions\": [\n    {\n      \"text\": \"Take one tablet daily\",\n      \"timing\": {\n        \"repeat\": {\n          \"frequency\": 1,\n          \"period\": 1,\n          \"periodUnit\": \"d\"\n        }\n      }\n    }\n  ],\n  \"intent\": \"order\",\n  \"medicationDisplay\": \"Lisinopril 10 MG\",\n  \"medicationRequestId\": \"med-nw-001\",\n  \"pk\": 1,\n  \"recordedText\": \"Lisinopril 10mg\",\n  \"requesterDisplay\": null,\n  \"status\": \"active\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conditions",
+      "item": [
+        {
+          "name": "get Condition By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conditions/pk/:conditionPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conditions",
+                "pk",
+                ":conditionPk"
+              ],
+              "variable": [
+                {
+                  "key": "conditionPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/conditions/pk/:conditionPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "conditions",
+                    "pk",
+                    ":conditionPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "conditionPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "447"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:14:42 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"abatementDateTime\": null,\n  \"careParty\": {\n    \"carePartyType\": \"Practitioner\",\n    \"carePartyValue\": \"dr-robinavitch\",\n    \"display\": null,\n    \"pk\": 1\n  },\n  \"conditionClinicalStatus\": \"active\",\n  \"conditionCodeDisplayNames\": [\n    \"Hypertensive disorder\"\n  ],\n  \"conditionId\": \"cond-nw-001\",\n  \"onsetDateTime\": \"2015-03-10T00:00:00Z\",\n  \"pk\": 1,\n  \"recordedText\": \"Hypertension\",\n  \"verificationStatus\": \"confirmed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "update Condition",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"clinicalStatus\": \"relapse\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/conditions/pk/:conditionPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conditions",
+                "pk",
+                ":conditionPk"
+              ],
+              "variable": [
+                {
+                  "key": "conditionPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"clinicalStatus\": \"relapse\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/conditions/pk/:conditionPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "conditions",
+                    "pk",
+                    ":conditionPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "conditionPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "447"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:15:41 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"abatementDateTime\": null,\n  \"careParty\": {\n    \"carePartyType\": \"Practitioner\",\n    \"carePartyValue\": \"dr-robinavitch\",\n    \"display\": null,\n    \"pk\": 1\n  },\n  \"conditionClinicalStatus\": \"active\",\n  \"conditionCodeDisplayNames\": [\n    \"Hypertensive disorder\"\n  ],\n  \"conditionId\": \"cond-nw-001\",\n  \"onsetDateTime\": \"2015-03-10T00:00:00Z\",\n  \"pk\": 1,\n  \"recordedText\": \"Hypertension\",\n  \"verificationStatus\": \"confirmed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "search Conditions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"ONSET_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Hypertensive\",\n  \"onsetDateTimeFrom\": \"1990-08-18T10:33:51.282Z\",\n  \"onsetDateTimeTo\": \"2026-03-18T20:28:02.880Z\",\n  \"clinicalStatuses\": [\n    \"active\",\n    \"inactive\"\n  ],\n  \"verificationStatuses\": [\n    \"confirmed\",\n    \"refuted\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/conditions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conditions"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"ONSET_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Hypertensive\",\n  \"onsetDateTimeFrom\": \"1990-08-18T10:33:51.282Z\",\n  \"onsetDateTimeTo\": \"2026-03-18T20:28:02.880Z\",\n  \"clinicalStatuses\": [\n    \"active\",\n    \"inactive\"\n  ],\n  \"verificationStatuses\": [\n    \"confirmed\",\n    \"refuted\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/conditions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "conditions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "604"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:21:32 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"abatementDateTime\": null,\n      \"careParty\": {\n        \"carePartyType\": \"Practitioner\",\n        \"carePartyValue\": \"dr-robinavitch\",\n        \"display\": null,\n        \"pk\": 1\n      },\n      \"conditionClinicalStatus\": \"active\",\n      \"conditionCodeDisplayNames\": [\n        \"Hypertensive disorder\"\n      ],\n      \"conditionId\": \"cond-nw-001\",\n      \"onsetDateTime\": \"2015-03-10T00:00:00Z\",\n      \"pk\": 1,\n      \"recordedText\": \"Hypertension\",\n      \"verificationStatus\": \"confirmed\"\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "procedures",
+      "item": [
+        {
+          "name": "search Procedures",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    },\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Colonoscopy\",\n  \"performedDateTimeFrom\": \"2000-10-18T16:07:36.380Z\",\n  \"performedDateTimeTo\": \"2026-07-19T10:31:07.178Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/procedures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "procedures"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    },\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Colonoscopy\",\n  \"performedDateTimeFrom\": \"2000-10-18T16:07:36.380Z\",\n  \"performedDateTimeTo\": \"2026-07-19T10:31:07.178Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/procedures",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "procedures"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "368"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:23:33 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"codeDisplay\": \"Colonoscopy\",\n      \"performedDateTime\": \"2024-06-15T08:00:00Z\",\n      \"performerDisplay\": null,\n      \"pk\": 1,\n      \"procedureId\": \"proc-nw-001\",\n      \"recordedText\": \"Colonoscopy\",\n      \"status\": \"completed\"\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            },
+            {
+              "name": "400 bad request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    },\n    {\n      \"field\": \"PERFORMED_DATE_TIME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Colonoscopy\",\n  \"performedDateTimeFrom\": \"2000-10-18T16:07:36.380Z\",\n  \"performedDateTimeTo\": \"2026-07-19T10:31:07.178Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/procedures",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "procedures"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:57:45 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "close"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2026-12-11T04:57:45.484Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed for object='procedureSearchRequest'. Error count: 1\",\n  \"errors\": [\n    {\n      \"objectName\": \"procedureSearchRequest\",\n      \"field\": \"patientPk\",\n      \"rejectedValue\": null,\n      \"codes\": [\n        \"NotNull.procedureSearchRequest.patientPk\",\n        \"NotNull.patientPk\",\n        \"NotNull.java.lang.Long\",\n        \"NotNull\"\n      ],\n      \"arguments\": [\n        {\n          \"arguments\": null,\n          \"code\": \"patientPk\",\n          \"codes\": [\n            \"procedureSearchRequest.patientPk\",\n            \"patientPk\"\n          ],\n          \"defaultMessage\": \"patientPk\"\n        }\n      ],\n      \"bindingFailure\": false,\n      \"code\": \"NotNull\",\n      \"defaultMessage\": \"must not be null\"\n    }\n  ],\n  \"path\": \"/api/procedures\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Procedure By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/procedures/pk/:procedurePk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "procedures",
+                "pk",
+                ":procedurePk"
+              ],
+              "variable": [
+                {
+                  "key": "procedurePk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/procedures/pk/:procedurePk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "procedures",
+                    "pk",
+                    ":procedurePk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "procedurePk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "225"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:24:16 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codeDisplay\": \"Colonoscopy\",\n  \"performedDateTime\": \"2024-06-15T08:00:00Z\",\n  \"performerDisplay\": null,\n  \"pk\": 1,\n  \"procedureId\": \"proc-nw-001\",\n  \"recordedText\": \"Colonoscopy\",\n  \"status\": \"completed\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "patients",
+      "item": [
+        {
+          "name": "search Patients",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"NAME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Isa\",\n  \"genders\": [\n    \"FEMALE\"\n  ],\n  \"dateOfBirthFrom\": \"1967-05-15T13:40:16.243Z\",\n  \"dateOfBirthTo\": \"2026-02-01T04:22:49.413Z\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"NAME\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Isa\",\n  \"genders\": [\n    \"FEMALE\"\n  ],\n  \"dateOfBirthFrom\": \"1967-05-15T13:40:16.243Z\",\n  \"dateOfBirthTo\": \"2026-02-01T04:22:49.413Z\",\n  \"isActive\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "447"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:29:14 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"birthDate\": \"1999-08-29T00:00:00Z\",\n      \"gender\": \"FEMALE\",\n      \"isActive\": true,\n      \"patientId\": \"isa-briones\",\n      \"patientNames\": [\n        {\n          \"familyName\": \"Briones\",\n          \"firstName\": \"Isa\",\n          \"givenName\": \"Isa\",\n          \"nameType\": \"official\",\n          \"pk\": 8\n        }\n      ],\n      \"pk\": 8\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Patient By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/patients/pk/:patientPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients",
+                "pk",
+                ":patientPk"
+              ],
+              "variable": [
+                {
+                  "key": "patientPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients/pk/:patientPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients",
+                    "pk",
+                    ":patientPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "patientPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "289"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:47:45 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"birthDate\": \"1971-06-04T00:00:00Z\",\n  \"gender\": \"MALE\",\n  \"isActive\": true,\n  \"patientId\": \"noah-wyle\",\n  \"patientNames\": [\n    {\n      \"familyName\": \"Wyle\",\n      \"firstName\": \"Noah\",\n      \"givenName\": \"Noah\",\n      \"nameType\": \"official\",\n      \"pk\": 1\n    }\n  ],\n  \"pk\": 1\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "observations",
+      "item": [
+        {
+          "name": "search Observations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"CODE_DISPLAY\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_FIRST\"\n    }\n  ],\n  \"searchText\": \"Diastolic\",\n  \"statuses\": [\n    \"final\"\n  ],\n  \"effectiveDateTimeFrom\": \"1953-03-09T06:30:05.010Z\",\n  \"effectiveDateTimeTo\": \"2026-03-08T23:58:23.249Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/observations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "observations"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"CODE_DISPLAY\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_FIRST\"\n    }\n  ],\n  \"searchText\": \"Diastolic\",\n  \"statuses\": [\n    \"final\"\n  ],\n  \"effectiveDateTimeFrom\": \"1953-03-09T06:30:05.010Z\",\n  \"effectiveDateTimeTo\": \"2026-03-08T23:58:23.249Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/observations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "observations"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "611"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:38:43 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"codeDisplay\": \"Blood pressure panel\",\n      \"effectiveDateTime\": \"2025-01-05T08:00:00Z\",\n      \"observationId\": \"obs-nw-001\",\n      \"performerDisplay\": null,\n      \"pk\": 1,\n      \"recordedText\": \"Blood Pressure\",\n      \"status\": \"final\",\n      \"values\": [\n        {\n          \"componentName\": \"Diastolic blood pressure\",\n          \"value\": 92,\n          \"unit\": \"mmHg\"\n        },\n        {\n          \"componentName\": \"Systolic blood pressure\",\n          \"value\": 145,\n          \"unit\": \"mmHg\"\n        }\n      ]\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Observation By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/observations/pk/:observationPk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "observations",
+                "pk",
+                ":observationPk"
+              ],
+              "variable": [
+                {
+                  "key": "observationPk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "get Observation By Pk",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/observations/pk/:observationPk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "observations",
+                    "pk",
+                    ":observationPk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "observationPk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "450"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:38:54 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codeDisplay\": \"Blood pressure panel\",\n  \"effectiveDateTime\": \"2025-01-05T08:00:00Z\",\n  \"observationId\": \"obs-nw-001\",\n  \"performerDisplay\": null,\n  \"pk\": 1,\n  \"recordedText\": \"Blood Pressure\",\n  \"status\": \"final\",\n  \"values\": [\n    {\n      \"componentName\": \"Diastolic blood pressure\",\n      \"value\": 92,\n      \"unit\": \"mmHg\"\n    },\n    {\n      \"componentName\": \"Systolic blood pressure\",\n      \"value\": 145,\n      \"unit\": \"mmHg\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "document-references",
+      "item": [
+        {
+          "name": "search Document References",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"DOCUMENT_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"consult\",\n  \"statuses\": [\n    \"current\",\n    \"superseded\"\n  ],\n  \"documentDateFrom\": \"2007-05-26T21:11:15.225Z\",\n  \"documentDateTo\": \"2026-05-26T21:11:15.225Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/document-references",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document-references"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "search Document References",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"DOCUMENT_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"consult\",\n  \"statuses\": [\n    \"current\",\n    \"superseded\"\n  ],\n  \"documentDateFrom\": \"2007-05-26T21:11:15.225Z\",\n  \"documentDateTo\": \"2026-05-26T21:11:15.225Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/document-references",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "document-references"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "368"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:54:35 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"authorDisplay\": null,\n      \"codeDisplay\": \"Consult note\",\n      \"documentDate\": \"2025-01-05T08:00:00Z\",\n      \"documentReferenceId\": \"docref-001\",\n      \"pk\": 1,\n      \"recordedText\": \"Clinical Note\",\n      \"status\": \"current\"\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Document Reference By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/document-references/pk/:documentReferencePk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "document-references",
+                "pk",
+                ":documentReferencePk"
+              ],
+              "variable": [
+                {
+                  "key": "documentReferencePk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "get Document Reference By Pk",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/document-references/pk/:documentReferencePk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "document-references",
+                    "pk",
+                    ":documentReferencePk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "documentReferencePk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "423"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 05:38:36 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"attachments\": [\n    {\n      \"contentType\": \"text/plain\",\n      \"data\": \"QmVzaWRlcywgaWYgeW91IGp1bXAgb24gbXkgc2hpZnQsIHRoYXQncyBqdXN0IHJ1ZGUgbWFuLiAtIERyLiBSb2JpbmF2aXRjaA==\",\n      \"pk\": 1\n    }\n  ],\n  \"authorDisplay\": null,\n  \"codeDisplay\": \"Consult note\",\n  \"documentDate\": \"2025-01-05T08:00:00Z\",\n  \"documentReferenceId\": \"docref-001\",\n  \"pk\": 1,\n  \"recordedText\": \"Clinical Note\",\n  \"status\": \"current\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clinical-notes",
+      "item": [
+        {
+          "name": "search Clinical Notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"NOTE_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_FIRST\"\n    },\n    {\n      \"field\": \"NOTE_DATE\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Follow up in 4 weeks. Also, if you jump on my shift, that is just rude man.\",\n  \"statuses\": [\n    \"final\",\n    \"partial\"\n  ],\n  \"noteDateFrom\": \"1963-08-29T22:36:32.858Z\",\n  \"noteDateTo\": \"2026-11-07T00:10:47.164Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clinical-notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clinical-notes"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "search Clinical Notes",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientPk\": 1,\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"sortOrders\": [\n    {\n      \"field\": \"NOTE_DATE\",\n      \"direction\": \"ASC\",\n      \"nullHandling\": \"NULLS_FIRST\"\n    },\n    {\n      \"field\": \"NOTE_DATE\",\n      \"direction\": \"DESC\",\n      \"nullHandling\": \"NULLS_LAST\"\n    }\n  ],\n  \"searchText\": \"Follow up in 4 weeks. Also, if you jump on my shift, that is just rude man.\",\n  \"statuses\": [\n    \"final\",\n    \"partial\"\n  ],\n  \"noteDateFrom\": \"1963-08-29T22:36:32.858Z\",\n  \"noteDateTo\": \"2026-11-07T00:10:47.164Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/clinical-notes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clinical-notes"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "285"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:47:16 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"content\": [\n    {\n      \"authorDisplay\": null,\n      \"clinicalNoteId\": \"note-robby-001\",\n      \"noteDate\": \"2025-01-05T00:00:00Z\",\n      \"pk\": 1,\n      \"status\": \"final\"\n    }\n  ],\n  \"page\": 1,\n  \"pageSize\": 100,\n  \"currentPageSize\": 1,\n  \"totalSize\": 1,\n  \"totalPages\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "get Clinical Note By Pk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clinical-notes/pk/:clinicalNotePk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clinical-notes",
+                "pk",
+                ":clinicalNotePk"
+              ],
+              "variable": [
+                {
+                  "key": "clinicalNotePk",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "get Clinical Note By Pk",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/clinical-notes/pk/:clinicalNotePk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clinical-notes",
+                    "pk",
+                    ":clinicalNotePk"
+                  ],
+                  "variable": [
+                    {
+                      "key": "clinicalNotePk",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "370"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 11 Dec 2026 04:47:36 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"authorDisplay\": null,\n  \"clinicalNoteId\": \"note-robby-001\",\n  \"content\": \"Patient presents with poorly controlled hypertension and diabetes. Discussed lifestyle modifications. Adjusted Lisinopril dosage. Follow up in 4 weeks. Also, if you jump on my shift, that is just rude man.\",\n  \"noteDate\": \"2025-01-05T00:00:00Z\",\n  \"pk\": 1,\n  \"status\": \"final\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5014/api"
+    }
+  ]
+}

@@ -3,15 +3,15 @@ package dev.lindsayhill.patient.service.api.model.enums;
 import com.fasterxml.jackson.annotation.JsonAlias;
 
 public enum Gender {
-  @JsonAlias("female")
+  @JsonAlias({"female", "f", "FEMALE"})
   FEMALE,
 
-  @JsonAlias("male")
+  @JsonAlias({"male", "m", "MALE"})
   MALE,
 
-  @JsonAlias("other")
+  @JsonAlias({"other", "o", "OTHER"})
   OTHER,
 
-  @JsonAlias("unknown")
+  @JsonAlias({"unknown", "u", "UNKNOWN"})
   UNKNOWN
 }

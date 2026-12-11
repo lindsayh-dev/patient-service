@@ -33,6 +33,10 @@ public enum ClinicalStatus {
   @JsonProperty("unknown")
   UNKNOWN("unknown", "Unknown");
 
+  /** FHIR code system for clinical status codes, as stored on ingested terminology codes. */
+  public static final String CODE_SYSTEM =
+      "http://terminology.hl7.org/CodeSystem/condition-clinical";
+
   private final String value;
   private final String display;
 

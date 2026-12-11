@@ -11,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import java.time.ZonedDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,12 +22,7 @@ import org.hibernate.annotations.SoftDeleteType;
 @Entity
 @Getter
 @Setter
-@Table(
-    name = "clinical_note",
-    uniqueConstraints =
-        @UniqueConstraint(
-            name = "uq_clinical_note_patient_pk_clinical_note_id",
-            columnNames = {"patient_pk", "clinical_note_id"}))
+@Table(name = "clinical_note")
 @SuperBuilder
 @NoArgsConstructor
 @SoftDelete(strategy = SoftDeleteType.TIMESTAMP, columnName = "deleted_date")

@@ -1,16 +1,37 @@
 package dev.lindsayhill.patient.service.api.service;
 
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.NullHandling.NULLS_FIRST;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.SortOrderDirection.ASC;
+
+import com.blazebit.persistence.CriteriaBuilder;
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.PagedList;
+import com.blazebit.persistence.WhereOrBuilder;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.EntityViewSetting;
+import com.blazebit.persistence.view.Sorters;
+import dev.lindsayhill.patient.service.api.controller.dto.ProcedureView;
+import dev.lindsayhill.patient.service.api.controller.dto.request.ProcedureSearchRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder;
+import dev.lindsayhill.patient.service.api.controller.dto.response.PagedResponse;
+import dev.lindsayhill.patient.service.api.controller.enums.ProcedureSort;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedOptionalTextDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirProcedureDto;
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
 import dev.lindsayhill.patient.service.api.model.entity.Patient;
 import dev.lindsayhill.patient.service.api.model.entity.Procedure;
+import dev.lindsayhill.patient.service.api.model.entity.ProcedureCode;
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
 import dev.lindsayhill.patient.service.api.model.mapper.CarePartyMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.ProcedureMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.TerminologyCodeMapper;
-import dev.lindsayhill.patient.service.api.repository.ProcedureRepository;
+import dev.lindsayhill.patient.service.api.repository.blaze.ProcedureViewRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.ProcedureRepository;
+import dev.lindsayhill.patient.service.api.util.SearchUtils;
+import jakarta.persistence.EntityManager;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -19,9 +40,11 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -32,9 +55,111 @@ public class ProcedureService {
   private final PatientService patientService;
   private final CarePartyService carePartyService;
   private final TerminologyCodeService terminologyCodeService;
+  private final ProcedureViewRepository procedureViewRepository;
+  private final EntityManager entityManager;
+  private final EntityViewManager entityViewManager;
+  private final CriteriaBuilderFactory builderFactory;
 
   public Procedure findByPatientPkAndProcedureId(Long patientPk, String procedureId) {
     return procedureRepository.findByPatientPkAndProcedureId(patientPk, procedureId);
+  }
+
+  /** Returns the procedure's view, or throws 404 if it doesn't exist. */
+  public ProcedureView getProcedureViewByPk(Long procedurePk) {
+    ProcedureView view = procedureViewRepository.findByPk(procedurePk);
+    if (view == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Procedure not found");
+    }
+    return view;
+  }
+
+  public PagedResponse<ProcedureView> searchProcedures(ProcedureSearchRequest request) {
+    CriteriaBuilder<Procedure> cb =
+        builderFactory
+            .create(entityManager, Procedure.class, "procedure")
+            .innerJoin("procedure.patient", "patient")
+            .where("patient.pk")
+            .eq(request.getPatientPk());
+
+    applyTextSearch(cb, request.getSearchText());
+    applyPerformedDateTimeFilter(
+        cb, request.getPerformedDateTimeFrom(), request.getPerformedDateTimeTo());
+
+    EntityViewSetting<ProcedureView, CriteriaBuilder<ProcedureView>> setting =
+        EntityViewSetting.create(ProcedureView.class);
+    applySort(setting, request.getSortOrders());
+
+    PagedList<ProcedureView> results =
+        entityViewManager
+            .applySetting(setting, cb)
+            .page(
+                SearchUtils.getFirstResult(request.getPage(), request.getPageSize()),
+                request.getPageSize())
+            .getResultList();
+    return PagedResponse.from(results, request.getPageSize());
+  }
+
+  /** Matches the recorded text or the alphabetically-first code display, ignoring case. */
+  private void applyTextSearch(CriteriaBuilder<Procedure> cb, String searchText) {
+    if (StringUtils.isBlank(searchText)) {
+      return;
+    }
+    String likePattern = SearchUtils.getLikePattern(searchText.trim().toLowerCase());
+
+    WhereOrBuilder<CriteriaBuilder<Procedure>> or =
+        cb.whereOr()
+            .where("LOWER(procedure.recordedText)")
+            .like()
+            .value(likePattern)
+            .escape(SearchUtils.LIKE_ESCAPE);
+
+    // Same code as ProcedureView.codeDisplay
+    or.whereSubquery()
+        .from(ProcedureCode.class, "searchCode")
+        .select("MIN(LOWER(searchCode.terminologyCode.display))")
+        .where("searchCode.procedure")
+        .eqExpression("procedure")
+        .end()
+        .like()
+        .value(likePattern)
+        .escape(SearchUtils.LIKE_ESCAPE);
+
+    or.endOr();
+  }
+
+  private void applyPerformedDateTimeFilter(
+      CriteriaBuilder<Procedure> cb,
+      ZonedDateTime performedDateTimeFrom,
+      ZonedDateTime performedDateTimeTo) {
+    if (performedDateTimeFrom != null) {
+      cb.where("procedure.performedDateTime").ge(performedDateTimeFrom);
+    }
+    if (performedDateTimeTo != null) {
+      cb.where("procedure.performedDateTime").le(performedDateTimeTo);
+    }
+  }
+
+  /**
+   * Sorts on ProcedureView attributes, in request order, with pk last as the tie-breaker. With no
+   * sort orders, the most recently performed procedures come first.
+   */
+  private void applySort(
+      EntityViewSetting<ProcedureView, ?> setting, List<SortOrder<ProcedureSort>> sortOrders) {
+    if (CollectionUtils.isEmpty(sortOrders)) {
+      setting.addAttributeSorter("performedDateTime", Sorters.descending(false));
+    } else {
+      for (SortOrder<ProcedureSort> sortOrder : sortOrders) {
+        String attribute =
+            switch (sortOrder.getField()) {
+              case PERFORMED_DATE_TIME -> "performedDateTime";
+            };
+        setting.addAttributeSorter(
+            attribute,
+            Sorters.sorter(
+                sortOrder.getDirection() == ASC, sortOrder.getNullHandling() == NULLS_FIRST));
+      }
+    }
+    setting.addAttributeSorter("pk", Sorters.ascending());
   }
 
   /**

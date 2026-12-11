@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(uses = PatientNameMapper.class)
+@Mapper(uses = {PatientNameMapper.class})
 public interface PatientMapper {
 
   PatientMapper INSTANCE = org.mapstruct.factory.Mappers.getMapper(PatientMapper.class);

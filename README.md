@@ -29,6 +29,10 @@ Each task can be run with `make` or with `docker compose` directly.
 | Follow logs from all services | `make logs` | `docker compose logs -f` |
 | Follow patient-service logs only | `make logs-patient-service` | `docker compose logs -f patient-service` |
 
-The app runs at http://localhost:8080 and Postgres at `localhost:5432` (database `patientdb`, user and password `postgres`).
+The app runs at http://localhost:5014 and Postgres at `localhost:5432` (database `patientdb`, user and password `postgres`).
 
 To stop following logs, press `Ctrl+C`. The containers keep running.
+
+## Database diagram
+
+A relational diagram of the database is available in Figma: [Patient Service Database Map](https://www.figma.com/board/fsMiA8uCjDjvRrgAWbVel9/Patient-Service-Database-Map?node-id=0-1&t=jNqY696kZlmObiP3-1).

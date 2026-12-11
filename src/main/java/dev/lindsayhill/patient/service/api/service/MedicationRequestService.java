@@ -1,16 +1,40 @@
 package dev.lindsayhill.patient.service.api.service;
 
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.NullHandling.NULLS_FIRST;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.SortOrderDirection.ASC;
+
+import com.blazebit.persistence.CriteriaBuilder;
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.PagedList;
+import com.blazebit.persistence.WhereOrBuilder;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.EntityViewSetting;
+import com.blazebit.persistence.view.Sorters;
+import dev.lindsayhill.patient.service.api.controller.dto.MedicationRequestListView;
+import dev.lindsayhill.patient.service.api.controller.dto.MedicationRequestView;
+import dev.lindsayhill.patient.service.api.controller.dto.request.MedicationRequestSearchRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.request.MedicationRequestUpdateRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder;
+import dev.lindsayhill.patient.service.api.controller.dto.response.PagedResponse;
+import dev.lindsayhill.patient.service.api.controller.enums.MedicationRequestSort;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedOptionalTextDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirMedicationRequestDto;
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
 import dev.lindsayhill.patient.service.api.model.entity.MedicationRequest;
+import dev.lindsayhill.patient.service.api.model.entity.MedicationRequestCode;
 import dev.lindsayhill.patient.service.api.model.entity.Patient;
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
+import dev.lindsayhill.patient.service.api.model.enums.MedicationRequestStatus;
 import dev.lindsayhill.patient.service.api.model.mapper.CarePartyMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.MedicationRequestMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.TerminologyCodeMapper;
-import dev.lindsayhill.patient.service.api.repository.MedicationRequestRepository;
+import dev.lindsayhill.patient.service.api.repository.blaze.MedicationRequestViewRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.MedicationRequestRepository;
+import dev.lindsayhill.patient.service.api.util.SearchUtils;
+import jakarta.persistence.EntityManager;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -19,8 +43,11 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -31,11 +58,152 @@ public class MedicationRequestService {
   private final PatientService patientService;
   private final CarePartyService carePartyService;
   private final TerminologyCodeService terminologyCodeService;
+  private final MedicationRequestViewRepository medicationRequestViewRepository;
+  private final EntityManager entityManager;
+  private final EntityViewManager entityViewManager;
+  private final CriteriaBuilderFactory builderFactory;
 
   public MedicationRequest findByPatientPkAndMedicationRequestId(
       Long patientPk, String medicationRequestId) {
     return medicationRequestRepository.findByPatientPkAndMedicationRequestId(
         patientPk, medicationRequestId);
+  }
+
+  /** Returns the medication request's view, or throws 404 if it doesn't exist. */
+  public MedicationRequestView getMedicationRequestViewByPk(Long medicationRequestPk) {
+    MedicationRequestView view = medicationRequestViewRepository.findByPk(medicationRequestPk);
+    if (view == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Medication request not found");
+    }
+    return view;
+  }
+
+  /**
+   * Sets the medication request's status, if it belongs to the given patient. A status that's
+   * already the current one is left untouched, so its updated date isn't churned.
+   */
+  @Transactional
+  public MedicationRequestView updateMedicationRequest(
+      Long medicationRequestPk, MedicationRequestUpdateRequest request) {
+    MedicationRequest medicationRequest =
+        medicationRequestRepository.findById(medicationRequestPk).orElse(null);
+    if (medicationRequest == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Medication request not found");
+    }
+    Patient patient = patientService.findByPk(request.getPatientPk());
+    if (patient == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found");
+    }
+    if (!medicationRequest.getPatient().getPk().equals(patient.getPk())) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Medication request does not belong to the specified patient");
+    }
+
+    if (medicationRequest.getStatus() != request.getStatus()) {
+      medicationRequest.setStatus(request.getStatus());
+      medicationRequestRepository.saveAndFlush(medicationRequest);
+    }
+    return getMedicationRequestViewByPk(medicationRequestPk);
+  }
+
+  public PagedResponse<MedicationRequestListView> searchMedicationRequests(
+      MedicationRequestSearchRequest request) {
+    CriteriaBuilder<MedicationRequest> cb =
+        builderFactory
+            .create(entityManager, MedicationRequest.class, "medicationRequest")
+            .innerJoin("medicationRequest.patient", "patient")
+            .where("patient.pk")
+            .eq(request.getPatientPk());
+
+    applyTextSearch(cb, request.getSearchText());
+    applyStatusFilter(cb, request.getStatuses());
+    applyAuthoredOnFilter(cb, request.getAuthoredOnFrom(), request.getAuthoredOnTo());
+
+    EntityViewSetting<MedicationRequestListView, CriteriaBuilder<MedicationRequestListView>>
+        setting = EntityViewSetting.create(MedicationRequestListView.class);
+    applySort(setting, request.getSortOrders());
+
+    PagedList<MedicationRequestListView> results =
+        entityViewManager
+            .applySetting(setting, cb)
+            .page(
+                SearchUtils.getFirstResult(request.getPage(), request.getPageSize()),
+                request.getPageSize())
+            .getResultList();
+    return PagedResponse.from(results, request.getPageSize());
+  }
+
+  /** Matches the recorded text or the alphabetically-first medication display, ignoring case. */
+  private void applyTextSearch(CriteriaBuilder<MedicationRequest> cb, String searchText) {
+    if (StringUtils.isBlank(searchText)) {
+      return;
+    }
+    String likePattern = SearchUtils.getLikePattern(searchText.trim().toLowerCase());
+
+    WhereOrBuilder<CriteriaBuilder<MedicationRequest>> or =
+        cb.whereOr()
+            .where("LOWER(medicationRequest.recordedText)")
+            .like()
+            .value(likePattern)
+            .escape(SearchUtils.LIKE_ESCAPE);
+
+    // Same value as MedicationRequestListView.sortMedicationDisplay
+    or.whereSubquery()
+        .from(MedicationRequestCode.class, "searchCode")
+        .select("MIN(LOWER(searchCode.terminologyCode.display))")
+        .where("searchCode.medicationRequest")
+        .eqExpression("medicationRequest")
+        .end()
+        .like()
+        .value(likePattern)
+        .escape(SearchUtils.LIKE_ESCAPE);
+
+    or.endOr();
+  }
+
+  private void applyStatusFilter(
+      CriteriaBuilder<MedicationRequest> cb, List<MedicationRequestStatus> statuses) {
+    if (CollectionUtils.isEmpty(statuses)) {
+      return;
+    }
+    cb.where("medicationRequest.status").in(statuses);
+  }
+
+  private void applyAuthoredOnFilter(
+      CriteriaBuilder<MedicationRequest> cb,
+      ZonedDateTime authoredOnFrom,
+      ZonedDateTime authoredOnTo) {
+    if (authoredOnFrom != null) {
+      cb.where("medicationRequest.authoredOn").ge(authoredOnFrom);
+    }
+    if (authoredOnTo != null) {
+      cb.where("medicationRequest.authoredOn").le(authoredOnTo);
+    }
+  }
+
+  /**
+   * Sorts on MedicationRequestListView attributes, in request order, with pk last as the
+   * tie-breaker. Done on the view setting because the medication display is a subquery.
+   */
+  private void applySort(
+      EntityViewSetting<MedicationRequestListView, ?> setting,
+      List<SortOrder<MedicationRequestSort>> sortOrders) {
+    if (CollectionUtils.isEmpty(sortOrders)) {
+      setting.addAttributeSorter("sortMedicationDisplay", Sorters.ascending(false));
+    } else {
+      for (SortOrder<MedicationRequestSort> sortOrder : sortOrders) {
+        String attribute =
+            switch (sortOrder.getField()) {
+              case MEDICATION_DISPLAY -> "sortMedicationDisplay";
+              case AUTHORED_ON -> "authoredOn";
+            };
+        setting.addAttributeSorter(
+            attribute,
+            Sorters.sorter(
+                sortOrder.getDirection() == ASC, sortOrder.getNullHandling() == NULLS_FIRST));
+      }
+    }
+    setting.addAttributeSorter("pk", Sorters.ascending());
   }
 
   /**

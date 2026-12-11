@@ -1,6 +1,7 @@
 package dev.lindsayhill.patient.service.api.model.mapper;
 
 import dev.lindsayhill.patient.service.api.model.dto.FhirBinaryDto;
+import dev.lindsayhill.patient.service.api.model.dto.FhirDocumentReferenceDto.FhirAttachmentDto;
 import dev.lindsayhill.patient.service.api.model.entity.BinaryResource;
 import java.util.Base64;
 import org.apache.commons.lang3.StringUtils;
@@ -19,9 +20,21 @@ public interface BinaryResourceMapper {
   @Mapping(target = "updatedDate", ignore = true)
   @Mapping(target = "deletedDate", ignore = true)
   @Mapping(target = "binaryId", source = "id")
+  @Mapping(target = "documentReference", ignore = true)
   @Mapping(target = "contentType", source = "contentType")
   @Mapping(target = "data", source = "data", qualifiedByName = "decodeBase64")
   BinaryResource toBinaryResource(FhirBinaryDto fhirBinaryDto);
+
+  /** Maps an attachment's inline data. It has no FHIR Binary id, so {@code binaryId} is null. */
+  @Mapping(target = "pk", ignore = true)
+  @Mapping(target = "createdDate", ignore = true)
+  @Mapping(target = "updatedDate", ignore = true)
+  @Mapping(target = "deletedDate", ignore = true)
+  @Mapping(target = "binaryId", ignore = true)
+  @Mapping(target = "documentReference", ignore = true)
+  @Mapping(target = "contentType", source = "contentType")
+  @Mapping(target = "data", source = "data", qualifiedByName = "decodeBase64")
+  BinaryResource toBinaryResource(FhirAttachmentDto fhirAttachmentDto);
 
   /** Decodes base64 data, or returns {@code null} if blank. Validate with the DTO first. */
   @Named("decodeBase64")

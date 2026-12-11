@@ -1,17 +1,42 @@
 package dev.lindsayhill.patient.service.api.service;
 
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.NullHandling.NULLS_FIRST;
+import static dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder.SortOrderDirection.ASC;
+
+import com.blazebit.persistence.CriteriaBuilder;
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.PagedList;
+import com.blazebit.persistence.WhereOrBuilder;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.EntityViewSetting;
+import com.blazebit.persistence.view.Sorters;
+import dev.lindsayhill.patient.service.api.controller.dto.DocumentReferenceListView;
+import dev.lindsayhill.patient.service.api.controller.dto.DocumentReferenceView;
+import dev.lindsayhill.patient.service.api.controller.dto.request.DocumentReferenceSearchRequest;
+import dev.lindsayhill.patient.service.api.controller.dto.request.SortOrder;
+import dev.lindsayhill.patient.service.api.controller.dto.response.PagedResponse;
+import dev.lindsayhill.patient.service.api.controller.enums.DocumentReferenceSort;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirCodingExtendedOptionalTextDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirDocumentReferenceDto;
+import dev.lindsayhill.patient.service.api.model.dto.FhirDocumentReferenceDto.FhirAttachmentDto;
 import dev.lindsayhill.patient.service.api.model.dto.FhirDocumentReferenceDto.FhirDocumentContentDto;
+import dev.lindsayhill.patient.service.api.model.entity.BinaryResource;
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
 import dev.lindsayhill.patient.service.api.model.entity.DocumentReference;
+import dev.lindsayhill.patient.service.api.model.entity.DocumentReferenceCode;
 import dev.lindsayhill.patient.service.api.model.entity.Patient;
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
+import dev.lindsayhill.patient.service.api.model.enums.DocumentReferenceStatus;
 import dev.lindsayhill.patient.service.api.model.mapper.CarePartyMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.DocumentReferenceMapper;
 import dev.lindsayhill.patient.service.api.model.mapper.TerminologyCodeMapper;
-import dev.lindsayhill.patient.service.api.repository.DocumentReferenceRepository;
+import dev.lindsayhill.patient.service.api.repository.blaze.DocumentReferenceViewRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.DocumentReferenceRepository;
+import dev.lindsayhill.patient.service.api.util.SearchUtils;
+import jakarta.persistence.EntityManager;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -20,9 +45,11 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +60,11 @@ public class DocumentReferenceService {
   private final PatientService patientService;
   private final CarePartyService carePartyService;
   private final TerminologyCodeService terminologyCodeService;
+  private final BinaryResourceService binaryResourceService;
+  private final DocumentReferenceViewRepository documentReferenceViewRepository;
+  private final EntityManager entityManager;
+  private final EntityViewManager entityViewManager;
+  private final CriteriaBuilderFactory builderFactory;
 
   public DocumentReference findByPatientPkAndDocumentReferenceId(
       Long patientPk, String documentReferenceId) {
@@ -40,14 +72,120 @@ public class DocumentReferenceService {
         patientPk, documentReferenceId);
   }
 
+  /** Returns the document reference's view, or throws 404 if it doesn't exist. */
+  public DocumentReferenceView getDocumentReferenceViewByPk(Long documentReferencePk) {
+    DocumentReferenceView view = documentReferenceViewRepository.findByPk(documentReferencePk);
+    if (view == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Document reference not found");
+    }
+    return view;
+  }
+
+  public PagedResponse<DocumentReferenceListView> searchDocumentReferences(
+      DocumentReferenceSearchRequest request) {
+    CriteriaBuilder<DocumentReference> cb =
+        builderFactory
+            .create(entityManager, DocumentReference.class, "documentReference")
+            .innerJoin("documentReference.patient", "patient")
+            .where("patient.pk")
+            .eq(request.getPatientPk());
+
+    applyTextSearch(cb, request.getSearchText());
+    applyStatusFilter(cb, request.getStatuses());
+    applyDocumentDateFilter(cb, request.getDocumentDateFrom(), request.getDocumentDateTo());
+
+    EntityViewSetting<DocumentReferenceListView, CriteriaBuilder<DocumentReferenceListView>>
+        setting = EntityViewSetting.create(DocumentReferenceListView.class);
+    applySort(setting, request.getSortOrders());
+
+    PagedList<DocumentReferenceListView> results =
+        entityViewManager
+            .applySetting(setting, cb)
+            .page(
+                SearchUtils.getFirstResult(request.getPage(), request.getPageSize()),
+                request.getPageSize())
+            .getResultList();
+    return PagedResponse.from(results, request.getPageSize());
+  }
+
+  /** Matches the recorded text or the alphabetically-first code display, ignoring case. */
+  private void applyTextSearch(CriteriaBuilder<DocumentReference> cb, String searchText) {
+    if (StringUtils.isBlank(searchText)) {
+      return;
+    }
+    String likePattern = SearchUtils.getLikePattern(searchText.trim().toLowerCase());
+
+    WhereOrBuilder<CriteriaBuilder<DocumentReference>> or =
+        cb.whereOr()
+            .where("LOWER(documentReference.recordedText)")
+            .like()
+            .value(likePattern)
+            .escape(SearchUtils.LIKE_ESCAPE);
+
+    // Same code as DocumentReferenceListView.codeDisplay
+    or.whereSubquery()
+        .from(DocumentReferenceCode.class, "searchCode")
+        .select("MIN(LOWER(searchCode.terminologyCode.display))")
+        .where("searchCode.documentReference")
+        .eqExpression("documentReference")
+        .end()
+        .like()
+        .value(likePattern)
+        .escape(SearchUtils.LIKE_ESCAPE);
+
+    or.endOr();
+  }
+
+  private void applyStatusFilter(
+      CriteriaBuilder<DocumentReference> cb, List<DocumentReferenceStatus> statuses) {
+    if (CollectionUtils.isEmpty(statuses)) {
+      return;
+    }
+    cb.where("documentReference.status").in(statuses);
+  }
+
+  private void applyDocumentDateFilter(
+      CriteriaBuilder<DocumentReference> cb,
+      ZonedDateTime documentDateFrom,
+      ZonedDateTime documentDateTo) {
+    if (documentDateFrom != null) {
+      cb.where("documentReference.documentDate").ge(documentDateFrom);
+    }
+    if (documentDateTo != null) {
+      cb.where("documentReference.documentDate").le(documentDateTo);
+    }
+  }
+
   /**
-   * Resolves the subject patient, author, type codes and contents of a validated FHIR
-   * DocumentReference, then saves it, or if one with the same patient and documentReferenceId
-   * already exists, updates it, syncs its type codes and replaces its contents, all in one
-   * transaction. Returns {@code null} if the document reference is skipped.
-   *
-   * <p>A content's Binary is not looked up here, because it may not be loaded yet. See {@code
-   * DocumentReferenceContent.binaryId}.
+   * Sorts on DocumentReferenceListView attributes, in request order, with pk last as the
+   * tie-breaker. Defaults to the most recent document first.
+   */
+  private void applySort(
+      EntityViewSetting<DocumentReferenceListView, ?> setting,
+      List<SortOrder<DocumentReferenceSort>> sortOrders) {
+    if (CollectionUtils.isEmpty(sortOrders)) {
+      setting.addAttributeSorter("documentDate", Sorters.descending(false));
+    } else {
+      for (SortOrder<DocumentReferenceSort> sortOrder : sortOrders) {
+        String attribute =
+            switch (sortOrder.getField()) {
+              case DOCUMENT_DATE -> "documentDate";
+            };
+        setting.addAttributeSorter(
+            attribute,
+            Sorters.sorter(
+                sortOrder.getDirection() == ASC, sortOrder.getNullHandling() == NULLS_FIRST));
+      }
+    }
+    setting.addAttributeSorter("pk", Sorters.ascending());
+  }
+
+  /**
+   * Resolves the subject patient, author and type codes of a validated FHIR DocumentReference, then
+   * saves it, or if one with the same patient and documentReferenceId already exists, updates it
+   * and syncs its type codes, all in one transaction. Then it attaches the attachments: a {@code
+   * Binary/<id>} url links that already-loaded Binary, and inline data is saved as a new Binary.
+   * Returns {@code null} if the document reference is skipped.
    */
   @Transactional
   public DocumentReference processDocumentReference(FhirDocumentReferenceDto dto) {
@@ -68,20 +206,40 @@ public class DocumentReferenceService {
         findByPatientPkAndDocumentReferenceId(
             incoming.getPatient().getPk(), incoming.getDocumentReferenceId());
 
+    DocumentReference saved;
     if (existing == null) {
-      return documentReferenceRepository.save(incoming);
+      saved = documentReferenceRepository.save(incoming);
+    } else {
+      existing.setStatus(incoming.getStatus());
+      existing.setRecordedText(incoming.getRecordedText());
+      existing.setDocumentDate(incoming.getDocumentDate());
+      existing.setAuthor(incoming.getAuthor());
+      syncTypeCodes(existing, incoming);
+      // Attachments have no natural key, so replace them
+      binaryResourceService.detachAll(existing);
+      saved = documentReferenceRepository.save(existing);
     }
 
-    existing.setStatus(incoming.getStatus());
-    existing.setRecordedText(incoming.getRecordedText());
-    existing.setDocumentDate(incoming.getDocumentDate());
-    existing.setAuthor(incoming.getAuthor());
-    syncTypeCodes(existing, incoming);
-    // Contents have no natural key, so replace them; orphanRemoval deletes the old rows
-    existing.getContents().clear();
-    incoming.getContents().forEach(existing::addContent);
+    attachBinaries(saved, dto);
+    return saved;
+  }
 
-    return documentReferenceRepository.save(existing);
+  /**
+   * Links or saves a Binary for each attachment of a saved document reference. Attachments whose
+   * Binary can't be found or saved are skipped.
+   */
+  private void attachBinaries(DocumentReference documentReference, FhirDocumentReferenceDto dto) {
+    for (FhirDocumentContentDto content : dto.getContent()) {
+      FhirAttachmentDto attachment = content.getAttachment();
+      String binaryId = DocumentReferenceMapper.toBinaryId(attachment.getUrl());
+      BinaryResource binary =
+          binaryId != null
+              ? binaryResourceService.linkToDocumentReference(binaryId, documentReference)
+              : binaryResourceService.saveInline(attachment, documentReference);
+      if (binary != null) {
+        documentReference.addBinary(binary);
+      }
+    }
   }
 
   /** Finds the patient referenced by the document reference's subject, or {@code null}. */
@@ -129,7 +287,7 @@ public class DocumentReferenceService {
     return carePartyService.findOrCreate(author);
   }
 
-  /** Maps the document reference and attaches its type codes and contents. */
+  /** Maps the document reference and attaches its type codes. */
   private DocumentReference buildDocumentReference(
       FhirDocumentReferenceDto dto, Patient patient, CareParty author) {
     DocumentReference documentReference =
@@ -138,10 +296,6 @@ public class DocumentReferenceService {
 
     if (dto.getType() != null) {
       resolveTypeCodes(dto.getType()).forEach(documentReference::addTypeCode);
-    }
-    for (FhirDocumentContentDto content : dto.getContent()) {
-      documentReference.addContent(
-          DocumentReferenceMapper.INSTANCE.toDocumentReferenceContent(content.getAttachment()));
     }
     return documentReference;
   }

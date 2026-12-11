@@ -10,9 +10,7 @@ services:
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
-      - ./src/main/resources/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # No init script or named volume: the app recreates the schema from db/init.sql on every start
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d patientdb"]
       interval: 2s
@@ -29,7 +27,4 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
     ports:
-      - "8080:8080"
-
-volumes:
-  postgres_data:
+      - "5014:5014"

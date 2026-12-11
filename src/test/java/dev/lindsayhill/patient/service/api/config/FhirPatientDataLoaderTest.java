@@ -41,6 +41,8 @@ import dev.lindsayhill.patient.service.api.model.enums.DocumentReferenceStatus;
 import dev.lindsayhill.patient.service.api.model.enums.Gender;
 import dev.lindsayhill.patient.service.api.model.enums.MedicationRequestStatus;
 import dev.lindsayhill.patient.service.api.model.enums.ObservationStatus;
+import dev.lindsayhill.patient.service.api.model.enums.PatientNameType;
+import dev.lindsayhill.patient.service.api.model.enums.PeriodUnitType;
 import dev.lindsayhill.patient.service.api.model.enums.ProcedureStatus;
 import dev.lindsayhill.patient.service.api.model.enums.VerificationStatus;
 import dev.lindsayhill.patient.service.api.service.BinaryResourceService;
@@ -119,7 +121,7 @@ class FhirPatientDataLoaderTest {
                 .fhirPatientNames(
                     List.of(
                         FhirPatientName.builder()
-                            .nameType("official")
+                            .nameType(PatientNameType.OFFICIAL)
                             .familyName("Smith")
                             .givenNames(List.of("Jane"))
                             .build()))
@@ -186,7 +188,7 @@ class FhirPatientDataLoaderTest {
                                         MedicationRequestTimingRepeat.builder()
                                             .frequency(1)
                                             .period(BigDecimal.ONE)
-                                            .periodUnit("d")
+                                            .periodUnit(PeriodUnitType.DAY)
                                             .build())
                                     .build())
                             .build()))

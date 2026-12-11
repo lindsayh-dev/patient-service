@@ -30,6 +30,10 @@ public enum VerificationStatus {
   @JsonProperty("entered-in-error")
   ENTERED_IN_ERROR("entered-in-error", "Entered in Error");
 
+  /** FHIR code system for verification status codes, as stored on ingested terminology codes. */
+  public static final String CODE_SYSTEM =
+      "http://terminology.hl7.org/CodeSystem/condition-ver-status";
+
   private final String value;
   private final String display;
 

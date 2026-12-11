@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.lindsayhill.patient.service.api.model.entity.TerminologyCode;
-import dev.lindsayhill.patient.service.api.repository.TerminologyCodeRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.TerminologyCodeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

@@ -5,12 +5,18 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * ClinicalNote status codes, using the FHIR Composition status codes from value set {@code
+ * ClinicalNote status codes, using the FHIR R5 Composition status codes from value set {@code
  * http://hl7.org/fhir/ValueSet/composition-status}. {@link #getValue()} returns the lowercase code.
  */
 @Getter
 @RequiredArgsConstructor
 public enum ClinicalNoteStatus {
+  @JsonProperty("registered")
+  REGISTERED("registered", "Registered"),
+
+  @JsonProperty("partial")
+  PARTIAL("partial", "Partial"),
+
   @JsonProperty("preliminary")
   PRELIMINARY("preliminary", "Preliminary"),
 
@@ -20,8 +26,20 @@ public enum ClinicalNoteStatus {
   @JsonProperty("amended")
   AMENDED("amended", "Amended"),
 
+  @JsonProperty("corrected")
+  CORRECTED("corrected", "Corrected"),
+
+  @JsonProperty("appended")
+  APPENDED("appended", "Appended"),
+
+  @JsonProperty("cancelled")
+  CANCELLED("cancelled", "Cancelled"),
+
   @JsonProperty("entered-in-error")
-  ENTERED_IN_ERROR("entered-in-error", "Entered in Error");
+  ENTERED_IN_ERROR("entered-in-error", "Entered in Error"),
+
+  @JsonProperty("deprecated")
+  DEPRECATED("deprecated", "Deprecated");
 
   private final String value;
   private final String display;

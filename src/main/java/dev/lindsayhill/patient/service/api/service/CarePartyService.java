@@ -1,7 +1,7 @@
 package dev.lindsayhill.patient.service.api.service;
 
 import dev.lindsayhill.patient.service.api.model.entity.CareParty;
-import dev.lindsayhill.patient.service.api.repository.CarePartyRepository;
+import dev.lindsayhill.patient.service.api.repository.jpa.CarePartyRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
