@@ -39,10 +39,9 @@ public class ConditionController {
   public ConditionView updateCondition(
       @PathVariable Long conditionPk, @RequestBody @Valid ConditionUpdateRequest request) {
     log.debug(
-        "Received request to update condition with pk: {} to clinical status: {}, verification status: {}",
+        "Received request to update condition with pk: {} to clinical status: {}",
         conditionPk,
-        request.getClinicalStatus(),
-        request.getVerificationStatus());
+        request.getClinicalStatus());
     return conditionService.updateCondition(conditionPk, request);
   }
 }

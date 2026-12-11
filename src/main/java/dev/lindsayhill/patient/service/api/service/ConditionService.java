@@ -83,10 +83,10 @@ public class ConditionService {
   }
 
   /**
-   * Replaces the condition's clinical and/or verification status. A status that's null in the
-   * request, or already the condition's current status, is left untouched, so its code row and
-   * history aren't churned. Uses the same code systems as ingested FHIR data so terminology codes
-   * are shared, and ingestion doesn't see a changed status and revert it.
+   * Replaces the condition's clinical status; the verification status is never changed. A status
+   * that's already the condition's current status is left untouched, so its code row and history
+   * aren't churned. Uses the same code systems as ingested FHIR data so terminology codes are
+   * shared, and ingestion doesn't see a changed status and revert it.
    */
   @Transactional
   public ConditionView updateCondition(Long conditionPk, ConditionUpdateRequest request) {
@@ -116,20 +116,6 @@ public class ConditionService {
           ConditionCodeType.CLINICAL_STATUS,
           statusCode(
               ClinicalStatus.CODE_SYSTEM, clinicalStatus.getValue(), clinicalStatus.getDisplay()));
-    }
-    VerificationStatus verificationStatus = request.getVerificationStatus();
-    if (verificationStatus != null
-        && !hasOnlyStatus(
-            condition,
-            ConditionCodeType.VERIFICATION_STATUS,
-            VerificationStatus.CODE_SYSTEM,
-            verificationStatus.getValue())) {
-      changed.put(
-          ConditionCodeType.VERIFICATION_STATUS,
-          statusCode(
-              VerificationStatus.CODE_SYSTEM,
-              verificationStatus.getValue(),
-              verificationStatus.getDisplay()));
     }
 
     if (changed.isEmpty()) {
